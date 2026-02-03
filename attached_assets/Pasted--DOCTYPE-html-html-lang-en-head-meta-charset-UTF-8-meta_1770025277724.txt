@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KrushiSeva - Maharashtra Rural Services</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #2e7d32;
+            --primary-light: #4caf50;
+            --secondary: #ff9800;
+            --background: #f5f5f5;
+            --surface: #ffffff;
+            --text: #333333;
+            --text-secondary: #666666;
+            --border: #dddddd;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 400px;
+            height: 700px;
+            background-color: var(--surface);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: relative;
+            border: 1px solid var(--border);
+        }
+        
+        .screen {
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            position: absolute;
+            top: 0;
+            left: 0;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .screen.active {
+            display: flex;
+        }
+        
+        .header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 0 0 10px 10px;
+            margin: -20px -20px 20px -20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .language-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .lang-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--primary);
+            background-color: white;
+            color: var(--primary);
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        .lang-btn.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .input-group label {
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .input-field {
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 16px;
+            background-color: #f9f9f9;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .btn {
+            padding: 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-light);
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #ffb74d;
+        }
+        
+        .btn-large {
+            font-size: 20px;
+            padding: 20px;
+        }
+        
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .category-card {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .category-card:hover, .category-card.selected {
+            border-color: var(--primary);
+            background-color: #e8f5e9;
+        }
+        
+        .category-icon {
+            font-size: 32px;
+            color: var(--primary);
+        }
+        
+        .category-name {
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .worker-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .worker-card {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            gap: 15px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .worker-card:hover {
+            background-color: #e8f5e9;
+            transform: translateY(-2px);
+        }
+        
+        .worker-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+        
+        .worker-info {
+            flex: 1;
+        }
+        
+        .worker-name {
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        
+        .worker-details {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        .worker-status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-available {
+            background-color: #e8f5e9;
+            color: var(--primary);
+        }
+        
+        .status-busy {
+            background-color: #ffecb3;
+            color: #ff9800;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .call-btn {
+            background-color: #e8f5e9;
+            color: var(--primary);
+        }
+        
+        .chat-btn {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .nav-bar {
+            display: flex;
+            justify-content: space-around;
+            background-color: white;
+            padding: 15px 0;
+            border-top: 1px solid var(--border);
+            margin: 0 -20px -20px -20px;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+        }
+        
+        .nav-item.active {
+            color: var(--primary);
+        }
+        
+        .nav-icon {
+            font-size: 20px;
+        }
+        
+        .nav-text {
+            font-size: 12px;
+        }
+        
+        .notification {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--secondary);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .map-container {
+            width: 100%;
+            height: 200px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+        
+        .job-card {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .job-title {
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        
+        .job-details {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: white;
+            cursor: pointer;
+            z-index: 10;
+        }
+        
+        .progress-bar {
+            height: 5px;
+            background-color: var(--border);
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary);
+            width: 33%;
+            transition: width 0.3s;
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        
+        .step.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                height: 650px;
+            }
+            
+            .header h1 {
+                font-size: 20px;
+            }
+            
+            .btn-large {
+                font-size: 18px;
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1 style="color: var(--primary); margin-bottom: 10px;">KrushiSeva</h1>
+    <p style="color: var(--text-secondary); margin-bottom: 20px; text-align: center;">Agriculture & Local Services App for Rural Maharashtra</p>
+    
+    <div class="container">
+        <!-- Login Screen -->
+        <div id="login-screen" class="screen active">
+            <div class="header">
+                <h1>KrushiSeva</h1>
+                <p>कृषी सेवा - महाराष्ट्रातील शेतकरी आणि कामगारांना जोडणारा दुवा</p>
+            </div>
+            
+            <div class="content">
+                <div class="language-selector">
+                    <button class="lang-btn active" onclick="setLanguage('marathi')">मराठी</button>
+                    <button class="lang-btn" onclick="setLanguage('hindi')">हिन्दी</button>
+                    <button class="lang-btn" onclick="setLanguage('english')">English</button>
+                </div>
+                
+                <h2 style="text-align: center; margin-top: 20px;" id="login-title">लॉगिन करा</h2>
+                <p style="text-align: center; color: var(--text-secondary); margin-bottom: 30px;" id="login-subtitle">सेवा वापरण्यासाठी आपला मोबाइल नंबर एंटर करा</p>
+                
+                <div class="input-group">
+                    <label for="mobile-number" id="mobile-label">मोबाइल नंबर</label>
+                    <input type="tel" id="mobile-number" class="input-field" placeholder="९८७६५४३२१०" maxlength="10">
+                </div>
+                
+                <button class="btn btn-primary btn-large" onclick="sendOTP()" id="send-otp-btn">
+                    <i class="fas fa-mobile-alt"></i> OTP मिळवा
+                </button>
+                
+                <div style="margin-top: 20px; display: flex; align-items: center; gap: 10px;">
+                    <div style="height: 1px; background-color: var(--border); flex: 1;"></div>
+                    <span style="color: var(--text-secondary);">किंवा</span>
+                    <div style="height: 1px; background-color: var(--border); flex: 1;"></div>
+                </div>
+                
+                <button class="btn btn-secondary" onclick="showScreen('user-type-screen')" id="worker-register-btn">
+                    <i class="fas fa-user-plus"></i> कामगार म्हणून नोंदणी करा
+                </button>
+            </div>
+        </div>
+        
+        <!-- User Type Selection -->
+        <div id="user-type-screen" class="screen">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('login-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1 id="user-type-title">तुम्ही कोण आहात?</h1>
+                <p id="user-type-subtitle">खालीलपैकी एक निवडा</p>
+            </div>
+            
+            <div class="content">
+                <div class="step-indicator">
+                    <div class="step active">१</div>
+                    <div class="step">२</div>
+                    <div class="step">३</div>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="user-progress"></div>
+                </div>
+                
+                <button class="btn btn-primary btn-large" onclick="selectUserType('farmer')" style="height: 120px;">
+                    <div style="font-size: 40px; margin-bottom: 10px;">👨‍🌾</div>
+                    <div id="farmer-btn">मी शेतकरी आहे</div>
+                </button>
+                
+                <button class="btn btn-primary btn-large" onclick="selectUserType('household')" style="height: 120px;">
+                    <div style="font-size: 40px; margin-bottom: 10px;">🏠</div>
+                    <div id="household-btn">मी ग्राहक आहे</div>
+                </button>
+                
+                <button class="btn btn-secondary btn-large" onclick="selectUserType('worker')" style="height: 120px;">
+                    <div style="font-size: 40px; margin-bottom: 10px;">👷</div>
+                    <div id="worker-btn">मी कामगार आहे</div>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Service Category Selection -->
+        <div id="category-screen" class="screen">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('user-type-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1 id="category-title">कोणती सेवा हवी?</h1>
+                <p id="category-subtitle">खालीलपैकी एक निवडा</p>
+            </div>
+            
+            <div class="content">
+                <div class="step-indicator">
+                    <div class="step">१</div>
+                    <div class="step active">२</div>
+                    <div class="step">३</div>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="category-progress"></div>
+                </div>
+                
+                <div class="category-grid">
+                    <div class="category-card" onclick="selectCategory('farming')">
+                        <div class="category-icon">🌾</div>
+                        <div class="category-name" id="farming-cat">शेती काम</div>
+                    </div>
+                    
+                    <div class="category-card" onclick="selectCategory('housekeeping')">
+                        <div class="category-icon">🧹</div>
+                        <div class="category-name" id="housekeeping-cat">स्वच्छता</div>
+                    </div>
+                    
+                    <div class="category-card" onclick="selectCategory('painter')">
+                        <div class="category-icon">🎨</div>
+                        <div class="category-name" id="painter-cat">पेंटर</div>
+                    </div>
+                    
+                    <div class="category-card" onclick="selectCategory('electrician')">
+                        <div class="category-icon">🔌</div>
+                        <div class="category-name" id="electrician-cat">इलेक्ट्रिशियन</div>
+                    </div>
+                    
+                    <div class="category-card" onclick="selectCategory('plumber')">
+                        <div class="category-icon">🔧</div>
+                        <div class="category-name" id="plumber-cat">प्लंबर</div>
+                    </div>
+                    
+                    <div class="category-card" onclick="selectCategory('tractor')">
+                        <div class="category-icon">🚜</div>
+                        <div class="category-name" id="tractor-cat">ट्रॅक्टर ड्रायव्हर</div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" onclick="showScreen('post-work-screen')" id="continue-cat-btn">
+                    पुढे जा <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Post Work Requirement -->
+        <div id="post-work-screen" class="screen">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('category-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1 id="post-work-title">कामाची माहिती भरा</h1>
+                <p id="post-work-subtitle">तपशीलवार माहिती द्या</p>
+            </div>
+            
+            <div class="content">
+                <div class="step-indicator">
+                    <div class="step">१</div>
+                    <div class="step">२</div>
+                    <div class="step active">३</div>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="post-work-progress"></div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="work-type" id="work-type-label">कामाचा प्रकार</label>
+                    <input type="text" id="work-type" class="input-field" placeholder="उदा. पिकाची कापणी, निडीकरण">
+                </div>
+                
+                <div class="input-group">
+                    <label for="work-date" id="work-date-label">तारीख</label>
+                    <input type="date" id="work-date" class="input-field">
+                </div>
+                
+                <div class="input-group">
+                    <label for="work-duration" id="work-duration-label">कालावधी (तास)</label>
+                    <input type="number" id="work-duration" class="input-field" placeholder="८">
+                </div>
+                
+                <div class="input-group">
+                    <label for="workers-needed" id="workers-needed-label">किती कामगार हवेत?</label>
+                    <input type="number" id="workers-needed" class="input-field" placeholder="२">
+                </div>
+                
+                <div class="input-group">
+                    <label for="expected-wage" id="expected-wage-label">अंदाजे मजुरी (प्रतिदिन)</label>
+                    <input type="number" id="expected-wage" class="input-field" placeholder="५००">
+                </div>
+                
+                <button class="btn btn-primary btn-large" onclick="showScreen('worker-list-screen')" id="post-work-btn">
+                    <i class="fas fa-search"></i> जवळील कामगार शोधा
+                </button>
+            </div>
+        </div>
+        
+        <!-- Worker List Screen -->
+        <div id="worker-list-screen" class="screen">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('post-work-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1 id="worker-list-title">जवळील कामगार</h1>
+                <p id="worker-list-subtitle">तुमच्या गावातील उपलब्ध कामगार</p>
+            </div>
+            
+            <div class="content">
+                <div class="map-container">
+                    <i class="fas fa-map-marker-alt" style="font-size: 40px; color: var(--primary);"></i>
+                    <div style="margin-left: 10px;">
+                        <div id="map-text">तुमचे स्थान: शिवापूर, पुणे</div>
+                        <button class="btn" style="margin-top: 10px; padding: 8px 16px; background-color: var(--primary); color: white;" onclick="showScreen('map-view-screen')" id="view-map-btn">नकाशा बघा</button>
+                    </div>
+                </div>
+                
+                <div class="worker-list">
+                    <div class="worker-card" onclick="selectWorker('raju')">
+                        <div class="worker-avatar">रा</div>
+                        <div class="worker-info">
+                            <div class="worker-name">राजू पाटील</div>
+                            <div class="worker-details">शेती काम • ५ वर्ष अनुभव • ₹५००/दिवस</div>
+                            <div class="worker-status status-available">उपलब्ध</div>
+                        </div>
+                    </div>
+                    
+                    <div class="worker-card" onclick="selectWorker('suresh')">
+                        <div class="worker-avatar">सु</div>
+                        <div class="worker-info">
+                            <div class="worker-name">सुरेश कदम</div>
+                            <div class="worker-details">ट्रॅक्टर ड्रायव्हर • ८ वर्ष अनुभव • ₹८००/दिवस</div>
+                            <div class="worker-status status-available">उपलब्ध</div>
+                        </div>
+                    </div>
+                    
+                    <div class="worker-card" onclick="selectWorker('anita')">
+                        <div class="worker-avatar">अ</div>
+                        <div class="worker-info">
+                            <div class="worker-name">अनिता शिंदे</div>
+                            <div class="worker-details">स्वच्छता काम • ३ वर्ष अनुभव • ₹४००/दिवस</div>
+                            <div class="worker-status status-busy">व्यस्त (२ तास)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="worker-card" onclick="selectWorker('vijay')">
+                        <div class="worker-avatar">वि</div>
+                        <div class="worker-info">
+                            <div class="worker-name">विजय साळुंके</div>
+                            <div class="worker-details">इलेक्ट्रिशियन • ६ वर्ष अनुभव • ₹६००/दिवस</div>
+                            <div class="worker-status status-available">उपलब्ध</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Worker Profile Screen -->
+        <div id="worker-profile-screen" class="screen">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('worker-list-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1 id="profile-title">कामगार माहिती</h1>
+                <p id="profile-subtitle">संपर्क आणि कामाची माहिती</p>
+            </div>
+            
+            <div class="content">
+                <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 20px;">
+                    <div class="worker-avatar" style="width: 100px; height: 100px; font-size: 40px;">रा</div>
+                    <h2 style="margin-top: 15px;" id="worker-name">राजू पाटील</h2>
+                    <div class="worker-status status-available" style="margin-top: 5px;" id="worker-status-display">उपलब्ध</div>
+                </div>
+                
+                <div style="background-color: #f9f9f9; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                    <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                        <i class="fas fa-map-marker-alt" style="color: var(--primary); margin-right: 10px;"></i>
+                        <span id="worker-location">शिवापूर, पुणे</span>
+                    </div>
+                    
+                    <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                        <i class="fas fa-tools" style="color: var(--primary); margin-right: 10px;"></i>
+                        <span id="worker-skills">शेती काम, निंदणी, कापणी</span>
+                    </div>
+                    
+                    <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                        <i class="fas fa-briefcase" style="color: var(--primary); margin-right: 10px;"></i>
+                        <span id="worker-experience">५ वर्ष अनुभव</span>
+                    </div>
+                    
+                    <div style="display: flex; align-items: center;">
+                        <i class="fas fa-rupee-sign" style="color: var(--primary); margin-right: 10px;"></i>
+                        <span id="worker-wage">₹५०० प्रतिदिन</span>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <div class="action-btn call-btn" onclick="callWorker()">
+                        <i class="fas fa-phone"></i> <span id="call-btn-text">कॉल करा</span>
+                    </div>
+                    <div class="action-btn chat-btn" onclick="chatWithWorker()">
+                        <i class="fas fa-comment"></i> <span id="chat-btn-text">चॅट करा</span>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary btn-large" onclick="confirmWorker()" id="confirm-worker-btn">
+                    <i class="fas fa-check-circle"></i> कामगार निवडा
+                </button>
+            </div>
+        </div>
+        
+        <!-- Worker Registration -->
+        <div id="worker-reg-screen" class="screen">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('user-type-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1 id="worker-reg-title">कामगार नोंदणी</h1>
+                <p id="worker-reg-subtitle">तुमची माहिती भरा</p>
+            </div>
+            
+            <div class="content">
+                <div class="input-group">
+                    <label for="worker-name-input" id="worker-name-label">पूर्ण नाव</label>
+                    <input type="text" id="worker-name-input" class="input-field" placeholder="राजू पाटील">
+                </div>
+                
+                <div class="input-group">
+                    <label for="worker-village" id="worker-village-label">गाव/शहर</label>
+                    <input type="text" id="worker-village" class="input-field" placeholder="शिवापूर">
+                </div>
+                
+                <div class="input-group">
+                    <label for="worker-skills-input" id="worker-skills-label">कौशल्ये</label>
+                    <input type="text" id="worker-skills-input" class="input-field" placeholder="शेती काम, निंदणी, कापणी">
+                </div>
+                
+                <div class="input-group">
+                    <label for="worker-wage-input" id="worker-wage-label">अपेक्षित दैनिक मजुरी</label>
+                    <input type="number" id="worker-wage-input" class="input-field" placeholder="५००">
+                </div>
+                
+                <div class="input-group">
+                    <label for="worker-experience-input" id="worker-experience-label">अनुभव (वर्ष)</label>
+                    <input type="number" id="worker-experience-input" class="input-field" placeholder="५">
+                </div>
+                
+                <div class="input-group">
+                    <label id="availability-label">सद्य स्थिती</label>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn" id="available-btn" onclick="setAvailability('available')" style="flex: 1; background-color: #e8f5e9; color: var(--primary);">उपलब्ध</button>
+                        <button class="btn" id="busy-btn" onclick="setAvailability('busy')" style="flex: 1; background-color: #ffecb3; color: #ff9800;">व्यस्त</button>
+                        <button class="btn" id="not-available-btn" onclick="setAvailability('not-available')" style="flex: 1; background-color: #ffebee; color: #f44336;">उपलब्ध नाही</button>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary btn-large" onclick="completeWorkerRegistration()" id="complete-reg-btn">
+                    <i class="fas fa-check"></i> नोंदणी पूर्ण करा
+                </button>
+            </div>
+        </div>
+        
+        <!-- Worker Dashboard -->
+        <div id="worker-dashboard" class="screen">
+            <div class="header">
+                <h1 id="dashboard-title">कामगार डॅशबोर्ड</h1>
+                <p id="dashboard-subtitle">नवीन कामाची सूचना प्राप्त करा</p>
+            </div>
+            
+            <div class="content">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div class="worker-avatar">रा</div>
+                        <div>
+                            <div style="font-weight: 600;" id="dashboard-worker-name">राजू पाटील</div>
+                            <div class="worker-status status-available" id="dashboard-status">उपलब्ध</div>
+                        </div>
+                    </div>
+                    
+                    <div class="notification" id="notification-count">२</div>
+                </div>
+                
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div style="font-size: 14px; color: var(--text-secondary);" id="dashboard-info">तुमची सद्य स्थिती बदलण्यासाठी खालील बटण वापरा</div>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <button class="btn" id="dash-available-btn" onclick="setAvailability('available')" style="flex: 1; background-color: #e8f5e9; color: var(--primary);">उपलब्ध</button>
+                        <button class="btn" id="dash-busy-btn" onclick="setAvailability('busy')" style="flex: 1; background-color: #ffecb3; color: #ff9800;">व्यस्त</button>
+                    </div>
+                </div>
+                
+                <h3 style="margin-bottom: 15px;" id="job-notifications-title">कामाची सूचना</h3>
+                
+                <div class="job-card">
+                    <div class="job-title" id="job1-title">पिकाची कापणी</div>
+                    <div class="job-details" id="job1-details">शिवापूर • आज • ८ तास • २ कामगार • ₹५००/प्रति</div>
+                    <div class="action-buttons">
+                        <div class="action-btn call-btn" onclick="acceptJob()">
+                            <i class="fas fa-check"></i> <span id="accept-btn-text">स्वीकारा</span>
+                        </div>
+                        <div class="action-btn" style="background-color: #ffebee; color: #f44336;" onclick="rejectJob()">
+                            <i class="fas fa-times"></i> <span id="reject-btn-text">नकार द्या</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="job-card">
+                    <div class="job-title" id="job2-title">निडीकरण काम</div>
+                    <div class="job-details" id="job2-details">पिंपरी • उद्या • ६ तास • ३ कामगार • ₹४५०/प्रति</div>
+                    <div class="action-buttons">
+                        <div class="action-btn call-btn" onclick="acceptJob()">
+                            <i class="fas fa-check"></i> <span id="accept-btn-text2">स्वीकारा</span>
+                        </div>
+                        <div class="action-btn" style="background-color: #ffebee; color: #f44336;" onclick="rejectJob()">
+                            <i class="fas fa-times"></i> <span id="reject-btn-text2">नकार द्या</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nav-bar">
+                <div class="nav-item active" onclick="showScreen('worker-dashboard')">
+                    <i class="fas fa-home nav-icon"></i>
+                    <div class="nav-text" id="nav-home">मुख्यपृष्ठ</div>
+                </div>
+                <div class="nav-item" onclick="showScreen('worker-profile-screen')">
+                    <i class="fas fa-user nav-icon"></i>
+                    <div class="nav-text" id="nav-profile">प्रोफाइल</div>
+                </div>
+                <div class="nav-item" onclick="showScreen('worker-reg-screen')">
+                    <i class="fas fa-cog nav-icon"></i>
+                    <div class="nav-text" id="nav-settings">सेटिंग्ज</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Map View -->
+        <div id="map-view-screen" class="screen">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('worker-list-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1 id="map-view-title">जवळील कामगार</h1>
+                <p id="map-view-subtitle">तुमच्या आजूबाजूला उपलब्ध कामगार</p>
+            </div>
+            
+            <div class="content">
+                <div class="map-container" style="height: 300px; flex-direction: column; justify-content: center;">
+                    <i class="fas fa-map-marked-alt" style="font-size: 60px; color: var(--primary); margin-bottom: 20px;"></i>
+                    <div id="map-view-text">नकाशा दृश्य - कामगारांची स्थाने दाखविली जात आहेत</div>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <div class="worker-card" onclick="selectWorker('raju')">
+                        <div class="worker-avatar">रा</div>
+                        <div class="worker-info">
+                            <div class="worker-name">राजू पाटील</div>
+                            <div class="worker-details">०.५ किमी अंतरावर • शेती काम</div>
+                            <div class="worker-status status-available">उपलब्ध</div>
+                        </div>
+                    </div>
+                    
+                    <div class="worker-card" onclick="selectWorker('suresh')">
+                        <div class="worker-avatar">सु</div>
+                        <div class="worker-info">
+                            <div class="worker-name">सुरेश कदम</div>
+                            <div class="worker-details">१.२ किमी अंतरावर • ट्रॅक्टर ड्रायव्हर</div>
+                            <div class="worker-status status-available">उपलब्ध</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div style="margin-top: 30px; text-align: center; color: var(--text-secondary); max-width: 400px;">
+        <p><strong>प्रोटोटाइप सूचना:</strong> हा एक क्लिक करण्यायोग्य प्रोटोटाइप आहे. वेगवेगळ्या स्क्रीन्स बघण्यासाठी वरील बटणे क्लिक करा.</p>
+        <p style="margin-top: 10px; font-size: 14px;">भाषा बदलण्यासाठी लॉगिन स्क्रीनवरील भाषा बटणे वापरा.</p>
+    </div>
+
+    <script>
+        // Current screen and language management
+        let currentScreen = 'login-screen';
+        let currentLanguage = 'marathi';
+        let selectedCategory = '';
+        let selectedWorker = '';
+        let workerAvailability = 'available';
+        
+        // Language texts
+        const languageTexts = {
+            'marathi': {
+                // Login screen
+                'login-title': 'लॉगिन करा',
+                'login-subtitle': 'सेवा वापरण्यासाठी आपला मोबाइल नंबर एंटर करा',
+                'mobile-label': 'मोबाइल नंबर',
+                'send-otp-btn': 'OTP मिळवा',
+                'worker-register-btn': 'कामगार म्हणून नोंदणी करा',
+                
+                // User type screen
+                'user-type-title': 'तुम्ही कोण आहात?',
+                'user-type-subtitle': 'खालीलपैकी एक निवडा',
+                'farmer-btn': 'मी शेतकरी आहे',
+                'household-btn': 'मी ग्राहक आहे',
+                'worker-btn': 'मी कामगार आहे',
+                
+                // Category screen
+                'category-title': 'कोणती सेवा हवी?',
+                'category-subtitle': 'खालीलपैकी एक निवडा',
+                'farming-cat': 'शेती काम',
+                'housekeeping-cat': 'स्वच्छता',
+                'painter-cat': 'पेंटर',
+                'electrician-cat': 'इलेक्ट्रिशियन',
+                'plumber-cat': 'प्लंबर',
+                'tractor-cat': 'ट्रॅक्टर ड्रायव्हर',
+                'continue-cat-btn': 'पुढे जा',
+                
+                // Post work screen
+                'post-work-title': 'कामाची माहिती भरा',
+                'post-work-subtitle': 'तपशीलवार माहिती द्या',
+                'work-type-label': 'कामाचा प्रकार',
+                'work-date-label': 'तारीख',
+                'work-duration-label': 'कालावधी (तास)',
+                'workers-needed-label': 'किती कामगार हवेत?',
+                'expected-wage-label': 'अंदाजे मजुरी (प्रतिदिन)',
+                'post-work-btn': 'जवळील कामगार शोधा',
+                
+                // Worker list screen
+                'worker-list-title': 'जवळील कामगार',
+                'worker-list-subtitle': 'तुमच्या गावातील उपलब्ध कामगार',
+                'map-text': 'तुमचे स्थान: शिवापूर, पुणे',
+                'view-map-btn': 'नकाशा बघा',
+                
+                // Worker profile screen
+                'profile-title': 'कामगार माहिती',
+                'profile-subtitle': 'संपर्क आणि कामाची माहिती',
+                'worker-name': 'राजू पाटील',
+                'worker-location': 'शिवापूर, पुणे',
+                'worker-skills': 'शेती काम, निंदणी, कापणी',
+                'worker-experience': '५ वर्ष अनुभव',
+                'worker-wage': '₹५०० प्रतिदिन',
+                'call-btn-text': 'कॉल करा',
+                'chat-btn-text': 'चॅट करा',
+                'confirm-worker-btn': 'कामगार निवडा',
+                
+                // Worker registration
+                'worker-reg-title': 'कामगार नोंदणी',
+                'worker-reg-subtitle': 'तुमची माहिती भरा',
+                'worker-name-label': 'पूर्ण नाव',
+                'worker-village-label': 'गाव/शहर',
+                'worker-skills-label': 'कौशल्ये',
+                'worker-wage-label': 'अपेक्षित दैनिक मजुरी',
+                'worker-experience-label': 'अनुभव (वर्ष)',
+                'availability-label': 'सद्य स्थिती',
+                'complete-reg-btn': 'नोंदणी पूर्ण करा',
+                
+                // Worker dashboard
+                'dashboard-title': 'कामगार डॅशबोर्ड',
+                'dashboard-subtitle': 'नवीन कामाची सूचना प्राप्त करा',
+                'dashboard-worker-name': 'राजू पाटील',
+                'dashboard-info': 'तुमची सद्य स्थिती बदलण्यासाठी खालील बटण वापरा',
+                'job-notifications-title': 'कामाची सूचना',
+                'job1-title': 'पिकाची कापणी',
+                'job1-details': 'शिवापूर • आज • ८ तास • २ कामगार • ₹५००/प्रति',
+                'job2-title': 'निडीकरण काम',
+                'job2-details': 'पिंपरी • उद्या • ६ तास • ३ कामगार • ₹४५०/प्रति',
+                'accept-btn-text': 'स्वीकारा',
+                'reject-btn-text': 'नकार द्या',
+                'accept-btn-text2': 'स्वीकारा',
+                'reject-btn-text2': 'नकार द्या',
+                'nav-home': 'मुख्यपृष्ठ',
+                'nav-profile': 'प्रोफाइल',
+                'nav-settings': 'सेटिंग्ज',
+                
+                // Map view
+                'map-view-title': 'जवळील कामगार',
+                'map-view-subtitle': 'तुमच्या आजूबाजूला उपलब्ध कामगार',
+                'map-view-text': 'नकाशा दृश्य - कामगारांची स्थाने दाखविली जात आहेत'
+            },
+            'hindi': {
+                // Login screen
+                'login-title': 'लॉगिन करें',
+                'login-subtitle': 'सेवा का उपयोग करने के लिए अपना मोबाइल नंबर दर्ज करें',
+                'mobile-label': 'मोबाइल नंबर',
+                'send-otp-btn': 'OTP प्राप्त करें',
+                'worker-register-btn': 'कामगार के रूप में पंजीकरण करें',
+                
+                // User type screen
+                'user-type-title': 'आप कौन हैं?',
+                'user-type-subtitle': 'नीचे से एक चुनें',
+                'farmer-btn': 'मैं किसान हूँ',
+                'household-btn': 'मैं ग्राहक हूँ',
+                'worker-btn': 'मैं कामगार हूँ',
+                
+                // Category screen
+                'category-title': 'कौन सी सेवा चाहिए?',
+                'category-subtitle': 'नीचे से एक चुनें',
+                'farming-cat': 'खेती का काम',
+                'housekeeping-cat': 'सफाई',
+                'painter-cat': 'पेंटर',
+                'electrician-cat': 'इलेक्ट्रिशियन',
+                'plumber-cat': 'प्लंबर',
+                'tractor-cat': 'ट्रैक्टर ड्राइवर',
+                'continue-cat-btn': 'आगे बढ़ें',
+                
+                // Post work screen
+                'post-work-title': 'काम की जानकारी भरें',
+                'post-work-subtitle': 'विस्तृत जानकारी दें',
+                'work-type-label': 'काम का प्रकार',
+                'work-date-label': 'तारीख',
+                'work-duration-label': 'अवधि (घंटे)',
+                'workers-needed-label': 'कितने कामगार चाहिए?',
+                'expected-wage-label': 'अनुमानित मजदूरी (प्रतिदिन)',
+                'post-work-btn': 'निकट के कामगार खोजें',
+                
+                // Worker list screen
+                'worker-list-title': 'निकट के कामगार',
+                'worker-list-subtitle': 'आपके गाँव में उपलब्ध कामगार',
+                'map-text': 'आपका स्थान: शिवापुर, पुणे',
+                'view-map-btn': 'नक्शा देखें',
+                
+                // Worker profile screen
+                'profile-title': 'कामगार जानकारी',
+                'profile-subtitle': 'संपर्क और काम की जानकारी',
+                'worker-name': 'राजू पाटील',
+                'worker-location': 'शिवापुर, पुणे',
+                'worker-skills': 'खेती का काम, निराई, कटाई',
+                'worker-experience': '५ वर्ष अनुभव',
+                'worker-wage': '₹५०० प्रतिदिन',
+                'call-btn-text': 'कॉल करें',
+                'chat-btn-text': 'चैट करें',
+                'confirm-worker-btn': 'कामगार चुनें',
+                
+                // Worker registration
+                'worker-reg-title': 'कामगार पंजीकरण',
+                'worker-reg-subtitle': 'अपनी जानकारी भरें',
+                'worker-name-label': 'पूरा नाम',
+                'worker-village-label': 'गाँव/शहर',
+                'worker-skills-label': 'कौशल',
+                'worker-wage-label': 'अपेक्षित दैनिक मजदूरी',
+                'worker-experience-label': 'अनुभव (वर्ष)',
+                'availability-label': 'वर्तमान स्थिति',
+                'complete-reg-btn': 'पंजीकरण पूरा करें',
+                
+                // Worker dashboard
+                'dashboard-title': 'कामगार डैशबोर्ड',
+                'dashboard-subtitle': 'नए काम की सूचनाएं प्राप्त करें',
+                'dashboard-worker-name': 'राजू पाटील',
+                'dashboard-info': 'अपनी वर्तमान स्थिति बदलने के लिए नीचे दिए गए बटन का उपयोग करें',
+                'job-notifications-title': 'काम की सूचनाएं',
+                'job1-title': 'फसल की कटाई',
+                'job1-details': 'शिवापुर • आज • ८ घंटे • २ कामगार • ₹५००/प्रति',
+                'job2-title': 'निराई का काम',
+                'job2-details': 'पिंपरी • कल • ६ घंटे • ३ कामगार • ₹४५०/प्रति',
+                'accept-btn-text': 'स्वीकारें',
+                'reject-btn-text': 'अस्वीकार करें',
+                'accept-btn-text2': 'स्वीकारें',
+                'reject-btn-text2': 'अस्वीकार करें',
+                'nav-home': 'मुखपृष्ठ',
+                'nav-profile': 'प्रोफाइल',
+                'nav-settings': 'सेटिंग्स',
+                
+                // Map view
+                'map-view-title': 'निकट के कामगार',
+                'map-view-subtitle': 'आपके आसपास उपलब्ध कामगार',
+                'map-view-text': 'नक्शा दृश्य - कामगारों के स्थान दिखाए जा रहे हैं'
+            },
+            'english': {
+                // Login screen
+                'login-title': 'Login',
+                'login-subtitle': 'Enter your mobile number to use the service',
+                'mobile-label': 'Mobile Number',
+                'send-otp-btn': 'Get OTP',
+                'worker-register-btn': 'Register as Worker',
+                
+                // User type screen
+                'user-type-title': 'Who are you?',
+                'user-type-subtitle': 'Select one from below',
+                'farmer-btn': 'I am a Farmer',
+                'household-btn': 'I am a Customer',
+                'worker-btn': 'I am a Worker',
+                
+                // Category screen
+                'category-title': 'Which service do you need?',
+                'category-subtitle': 'Select one from below',
+                'farming-cat': 'Farming Work',
+                'housekeeping-cat': 'Housekeeping',
+                'painter-cat': 'Painter',
+                'electrician-cat': 'Electrician',
+                'plumber-cat': 'Plumber',
+                'tractor-cat': 'Tractor Driver',
+                'continue-cat-btn': 'Continue',
+                
+                // Post work screen
+                'post-work-title': 'Enter Work Details',
+                'post-work-subtitle': 'Provide detailed information',
+                'work-type-label': 'Type of Work',
+                'work-date-label': 'Date',
+                'work-duration-label': 'Duration (hours)',
+                'workers-needed-label': 'How many workers needed?',
+                'expected-wage-label': 'Expected Wage (per day)',
+                'post-work-btn': 'Find Nearby Workers',
+                
+                // Worker list screen
+                'worker-list-title': 'Nearby Workers',
+                'worker-list-subtitle': 'Available workers in your village',
+                'map-text': 'Your Location: Shivapur, Pune',
+                'view-map-btn': 'View Map',
+                
+                // Worker profile screen
+                'profile-title': 'Worker Information',
+                'profile-subtitle': 'Contact and work details',
+                'worker-name': 'Raju Patil',
+                'worker-location': 'Shivapur, Pune',
+                'worker-skills': 'Farming work, Weeding, Harvesting',
+                'worker-experience': '5 Years Experience',
+                'worker-wage': '₹500 per day',
+                'call-btn-text': 'Call',
+                'chat-btn-text': 'Chat',
+                'confirm-worker-btn': 'Select Worker',
+                
+                // Worker registration
+                'worker-reg-title': 'Worker Registration',
+                'worker-reg-subtitle': 'Fill your information',
+                'worker-name-label': 'Full Name',
+                'worker-village-label': 'Village/City',
+                'worker-skills-label': 'Skills',
+                'worker-wage-label': 'Expected Daily Wage',
+                'worker-experience-label': 'Experience (Years)',
+                'availability-label': 'Current Status',
+                'complete-reg-btn': 'Complete Registration',
+                
+                // Worker dashboard
+                'dashboard-title': 'Worker Dashboard',
+                'dashboard-subtitle': 'Receive new job notifications',
+                'dashboard-worker-name': 'Raju Patil',
+                'dashboard-info': 'Use buttons below to change your current status',
+                'job-notifications-title': 'Job Notifications',
+                'job1-title': 'Crop Harvesting',
+                'job1-details': 'Shivapur • Today • 8 hours • 2 workers • ₹500/each',
+                'job2-title': 'Weeding Work',
+                'job2-details': 'Pimpri • Tomorrow • 6 hours • 3 workers • ₹450/each',
+                'accept-btn-text': 'Accept',
+                'reject-btn-text': 'Reject',
+                'accept-btn-text2': 'Accept',
+                'reject-btn-text2': 'Reject',
+                'nav-home': 'Home',
+                'nav-profile': 'Profile',
+                'nav-settings': 'Settings',
+                
+                // Map view
+                'map-view-title': 'Nearby Workers',
+                'map-view-subtitle': 'Available workers around you',
+                'map-view-text': 'Map View - Showing worker locations'
+            }
+        };
+        
+        // Function to show a specific screen
+        function showScreen(screenId) {
+            // Hide current screen
+            document.getElementById(currentScreen).classList.remove('active');
+            
+            // Show new screen
+            document.getElementById(screenId).classList.add('active');
+            currentScreen = screenId;
+            
+            // Update progress bars
+            updateProgressBars();
+        }
+        
+        // Function to set language
+        function setLanguage(lang) {
+            currentLanguage = lang;
+            
+            // Update language selector buttons
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update all text elements
+            for (const [elementId, text] of Object.entries(languageTexts[lang])) {
+                const element = document.getElementById(elementId);
+                if (element) {
+                    element.textContent = text;
+                }
+            }
+        }
+        
+        // Function to send OTP (mock)
+        function sendOTP() {
+            const mobileNumber = document.getElementById('mobile-number').value;
+            if (mobileNumber && mobileNumber.length === 10) {
+                alert(currentLanguage === 'marathi' ? 'OTP तुमच्या मोबाइल नंबरवर पाठविला गेला आहे' : 
+                      currentLanguage === 'hindi' ? 'OTP आपके मोबाइल नंबर पर भेजा गया है' :
+                      'OTP has been sent to your mobile number');
+                showScreen('user-type-screen');
+            } else {
+                alert(currentLanguage === 'marathi' ? 'कृपया वैध १०-अंकी मोबाइल नंबर प्रविष्ट करा' :
+                      currentLanguage === 'hindi' ? 'कृपया मान्य १०-अंकी मोबाइल नंबर दर्ज करें' :
+                      'Please enter a valid 10-digit mobile number');
+            }
+        }
+        
+        // Function to select user type
+        function selectUserType(type) {
+            if (type === 'worker') {
+                showScreen('worker-reg-screen');
+            } else {
+                showScreen('category-screen');
+            }
+        }
+        
+        // Function to select category
+        function selectCategory(category) {
+            selectedCategory = category;
+            
+            // Remove selected class from all categories
+            document.querySelectorAll('.category-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Add selected class to clicked category
+            event.currentTarget.classList.add('selected');
+        }
+        
+        // Function to select worker
+        function selectWorker(workerId) {
+            selectedWorker = workerId;
+            showScreen('worker-profile-screen');
+        }
+        
+        // Function to call worker
+        function callWorker() {
+            alert(currentLanguage === 'marathi' ? 'कामगाराला कॉल केला जात आहे...' :
+                  currentLanguage === 'hindi' ? 'कामगार को कॉल किया जा रहा है...' :
+                  'Calling worker...');
+        }
+        
+        // Function to chat with worker
+        function chatWithWorker() {
+            alert(currentLanguage === 'marathi' ? 'कामगारासोबत चॅट सुरू केली जात आहे...' :
+                  currentLanguage === 'hindi' ? 'कामगार के साथ चैट शुरू की जा रही है...' :
+                  'Starting chat with worker...');
+        }
+        
+        // Function to confirm worker
+        function confirmWorker() {
+            alert(currentLanguage === 'marathi' ? 'कामगार निवडला गेला आहे! कामगार लवकरच तुमच्याशी संपर्क करेल.' :
+                  currentLanguage === 'hindi' ? 'कामगार चुना गया है! कामगार जल्द ही आपसे संपर्क करेगा।' :
+                  'Worker selected! The worker will contact you soon.');
+            showScreen('worker-list-screen');
+        }
+        
+        // Function to set availability status
+        function setAvailability(status) {
+            workerAvailability = status;
+            
+            // Reset all buttons
+            const statusButtons = ['available-btn', 'busy-btn', 'not-available-btn', 'dash-available-btn', 'dash-busy-btn'];
+            statusButtons.forEach(btnId => {
+                const btn = document.getElementById(btnId);
+                if (btn) {
+                    btn.style.backgroundColor = '';
+                    btn.style.color = '';
+                }
+            });
+            
+            // Set active button style
+            if (status === 'available') {
+                document.getElementById('available-btn').style.backgroundColor = '#e8f5e9';
+                document.getElementById('available-btn').style.color = 'var(--primary)';
+                document.getElementById('dash-available-btn').style.backgroundColor = '#e8f5e9';
+                document.getElementById('dash-available-btn').style.color = 'var(--primary)';
+                document.getElementById('dashboard-status').textContent = currentLanguage === 'marathi' ? 'उपलब्ध' : currentLanguage === 'hindi' ? 'उपलब्ध' : 'Available';
+                document.getElementById('dashboard-status').className = 'worker-status status-available';
+            } else if (status === 'busy') {
+                document.getElementById('busy-btn').style.backgroundColor = '#ffecb3';
+                document.getElementById('busy-btn').style.color = '#ff9800';
+                document.getElementById('dash-busy-btn').style.backgroundColor = '#ffecb3';
+                document.getElementById('dash-busy-btn').style.color = '#ff9800';
+                document.getElementById('dashboard-status').textContent = currentLanguage === 'marathi' ? 'व्यस्त' : currentLanguage === 'hindi' ? 'व्यस्त' : 'Busy';
+                document.getElementById('dashboard-status').className = 'worker-status status-busy';
+            } else {
+                document.getElementById('not-available-btn').style.backgroundColor = '#ffebee';
+                document.getElementById('not-available-btn').style.color = '#f44336';
+                document.getElementById('dashboard-status').textContent = currentLanguage === 'marathi' ? 'उपलब्ध नाही' : currentLanguage === 'hindi' ? 'उपलब्ध नहीं' : 'Not Available';
+                document.getElementById('dashboard-status').className = 'worker-status status-busy';
+            }
+        }
+        
+        // Function to complete worker registration
+        function completeWorkerRegistration() {
+            alert(currentLanguage === 'marathi' ? 'नोंदणी यशस्वीरित्या पूर्ण झाली! तुम्हाला कामाच्या सूचना मिळू लागतील.' :
+                  currentLanguage === 'hindi' ? 'पंजीकरण सफलतापूर्वक पूरा हुआ! आपको काम की सूचनाएं मिलने लगेंगी।' :
+                  'Registration completed successfully! You will start receiving job notifications.');
+            showScreen('worker-dashboard');
+        }
+        
+        // Function to accept job
+        function acceptJob() {
+            alert(currentLanguage === 'marathi' ? 'तुम्ही काम स्वीकारले आहे! कामाच्या तपशिलांसाठी ग्राहकाशी संपर्क साधा.' :
+                  currentLanguage === 'hindi' ? 'आपने काम स्वीकार लिया है! काम के विवरण के लिए ग्राहक से संपर्क करें।' :
+                  'You have accepted the job! Contact the customer for work details.');
+            
+            // Reduce notification count
+            const notificationCount = document.getElementById('notification-count');
+            let count = parseInt(notificationCount.textContent);
+            if (count > 0) {
+                count--;
+                notificationCount.textContent = count;
+                if (count === 0) {
+                    notificationCount.style.display = 'none';
+                }
+            }
+        }
+        
+        // Function to reject job
+        function rejectJob() {
+            alert(currentLanguage === 'marathi' ? 'तुम्ही काम नाकारले आहे.' :
+                  currentLanguage === 'hindi' ? 'आपने काम अस्वीकार कर दिया है।' :
+                  'You have rejected the job.');
+            
+            // Reduce notification count
+            const notificationCount = document.getElementById('notification-count');
+            let count = parseInt(notificationCount.textContent);
+            if (count > 0) {
+                count--;
+                notificationCount.textContent = count;
+                if (count === 0) {
+                    notificationCount.style.display = 'none';
+                }
+            }
+        }
+        
+        // Function to update progress bars based on current screen
+        function updateProgressBars() {
+            // User type screen progress
+            if (currentScreen === 'user-type-screen') {
+                document.getElementById('user-progress').style.width = '33%';
+            } else if (currentScreen === 'category-screen') {
+                document.getElementById('category-progress').style.width = '66%';
+            } else if (currentScreen === 'post-work-screen') {
+                document.getElementById('post-work-progress').style.width = '100%';
+            }
+        }
+        
+        // Initialize the app
+        window.onload = function() {
+            // Set today's date as default for date input
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('work-date').value = today;
+            
+            // Set Marathi as default language
+            setLanguage('marathi');
+            
+            // Set availability to "available" by default
+            setAvailability('available');
+        };
+    </script>
+</body>
+</html>
